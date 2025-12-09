@@ -1,0 +1,10 @@
+{
+    "extends": "@commandkit/tsconfig/base.json",
+    "compilerOptions": {
+        "moduleResolution": "node",
+        "baseUrl": ".",
+        "outDir": "dist"
+    },
+    "include": ["src/**/*.ts"],
+    "exclude": ["node_modules"]
+}
