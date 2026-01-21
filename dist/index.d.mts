@@ -257,6 +257,10 @@ declare class CommandKit {
      * @returns An array of all the developer role IDs which was set when instantiating CommandKit.
      */
     get devRoleIds(): string[];
+    /**
+     * Cleanly destroys the CommandKit instance by unloading all handlers and their event listeners.
+     */
+    destroy(): void;
 }
 
 /**

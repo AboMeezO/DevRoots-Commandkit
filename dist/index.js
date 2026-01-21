@@ -28,8 +28,8 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // src/index.ts
-var src_exports = {};
-__export(src_exports, {
+var index_exports = {};
+__export(index_exports, {
   ButtonKit: () => ButtonKit,
   CommandKit: () => CommandKit,
   createEffect: () => createEffect,
@@ -37,7 +37,7 @@ __export(src_exports, {
   defineConfig: () => defineConfig,
   getConfig: () => getConfig
 });
-module.exports = __toCommonJS(src_exports);
+module.exports = __toCommonJS(index_exports);
 
 // src/utils/resolve-file-url.ts
 var import_path = __toESM(require("path"));
@@ -51,8 +51,7 @@ var import_path2 = __toESM(require("path"));
 var import_promises = __toESM(require("fs/promises"));
 async function getFilePaths(directory, nesting) {
   let filePaths = [];
-  if (!directory)
-    return filePaths;
+  if (!directory) return filePaths;
   const files = await import_promises.default.readdir(directory, { withFileTypes: true });
   for (const file of files) {
     const filePath = import_path2.default.join(directory, file.name);
@@ -67,8 +66,7 @@ async function getFilePaths(directory, nesting) {
 }
 async function getFolderPaths(directory, nesting) {
   let folderPaths = [];
-  if (!directory)
-    return folderPaths;
+  if (!directory) return folderPaths;
   const folders = await import_promises.default.readdir(directory, { withFileTypes: true });
   for (const folder of folders) {
     const folderPath = import_path2.default.join(directory, folder.name);
@@ -193,14 +191,10 @@ async function loadDevCommands(client, commands, guildIds, reloading) {
 
 // src/handlers/command-handler/utils/areSlashCommandsDifferent.ts
 function areSlashCommandsDifferent(appCommand, localCommand) {
-  if (!appCommand.options)
-    appCommand.options = [];
-  if (!localCommand.options)
-    localCommand.options = [];
-  if (!appCommand.description)
-    appCommand.description = "";
-  if (!localCommand.description)
-    localCommand.description = "";
+  if (!appCommand.options) appCommand.options = [];
+  if (!localCommand.options) localCommand.options = [];
+  if (!appCommand.description) appCommand.description = "";
+  if (!localCommand.description) localCommand.description = "";
   if (localCommand.description !== appCommand.description || localCommand.options.length !== appCommand.options.length) {
     return true;
   }
@@ -272,8 +266,7 @@ async function registerGlobalCommands(client, commands) {
         continue;
       }
     }
-    if (targetCommand)
-      continue;
+    if (targetCommand) continue;
     await appCommandsManager.create(command.data).catch((error) => {
       console.log(
         colors_default.red(`\u274C Failed to register command "${command.data.name}" globally.`)
@@ -349,8 +342,7 @@ async function registerDevCommands(client, commands, guildIds) {
           continue;
         }
       }
-      if (targetCommand)
-        continue;
+      if (targetCommand) continue;
       await guildCommands.create(command.data).catch((error) => {
         console.log(
           colors_default.red(
@@ -370,8 +362,7 @@ async function registerDevCommands(client, commands, guildIds) {
 
 // src/handlers/command-handler/validations/devOnly.ts
 function devOnly_default({ interaction, targetCommand, handlerData }) {
-  if (interaction.isAutocomplete())
-    return;
+  if (interaction.isAutocomplete()) return;
   if (targetCommand.options?.devOnly) {
     if (interaction.inGuild() && !handlerData.devGuildIds.includes(interaction.guildId)) {
       interaction.reply({
@@ -402,8 +393,7 @@ function devOnly_default({ interaction, targetCommand, handlerData }) {
 // src/handlers/command-handler/validations/permissions.ts
 var import_discord = require("discord.js");
 function permissions_default({ interaction, targetCommand }) {
-  if (interaction.isAutocomplete())
-    return;
+  if (interaction.isAutocomplete()) return;
   const userPermissions = interaction.memberPermissions;
   let userPermissionsRequired = targetCommand.options?.userPermissions;
   let missingUserPermissions = [];
@@ -471,6 +461,7 @@ var validations_default = [devOnly_default, permissions_default];
 // src/handlers/command-handler/CommandHandler.ts
 var CommandHandler = class {
   #data;
+  #interactionListener = null;
   constructor({ ...options }) {
     this.#data = {
       ...options,
@@ -481,7 +472,9 @@ var CommandHandler = class {
   async init() {
     await this.#buildCommands();
     this.#buildBuiltInValidations();
-    const devOnlyCommands = this.#data.commands.filter((cmd) => cmd.options?.devOnly);
+    const devOnlyCommands = this.#data.commands.filter(
+      (cmd) => cmd.options?.devOnly
+    );
     if (devOnlyCommands.length && !this.#data.devGuildIds.length) {
       console.log(
         colors_default.yellow(
@@ -514,7 +507,9 @@ var CommandHandler = class {
   async #buildCommands() {
     const allowedExtensions = /\.(js|mjs|cjs|ts)$/i;
     const paths = await getFilePaths(this.#data.commandsPath, true);
-    const commandFilePaths = paths.filter((path3) => allowedExtensions.test(path3));
+    const commandFilePaths = paths.filter(
+      (path3) => allowedExtensions.test(path3)
+    );
     for (const commandFilePath of commandFilePaths) {
       const modulePath = toFileURL(commandFilePath);
       const importedObj = await import(`${modulePath}?t=${Date.now()}`);
@@ -585,18 +580,16 @@ var CommandHandler = class {
     }
   }
   handleCommands() {
-    this.#data.client.on("interactionCreate", async (interaction) => {
+    this.#interactionListener = async (interaction) => {
       if (!interaction.isChatInputCommand() && !interaction.isContextMenuCommand() && !interaction.isAutocomplete())
         return;
       const isAutocomplete = interaction.isAutocomplete();
       const targetCommand = this.#data.commands.find(
         (cmd) => cmd.data.name === interaction.commandName
       );
-      if (!targetCommand)
-        return;
+      if (!targetCommand) return;
       const { data, options, run, autocomplete, ...rest } = targetCommand;
-      if (isAutocomplete && !autocomplete)
-        return;
+      if (isAutocomplete && !autocomplete) return;
       const commandObj = {
         data: targetCommand.data,
         options: targetCommand.options,
@@ -617,8 +610,7 @@ var CommandHandler = class {
             break;
           }
         }
-        if (!canRun2)
-          return;
+        if (!canRun2) return;
       }
       let canRun = true;
       if (!this.#data.skipBuiltInValidations) {
@@ -634,8 +626,7 @@ var CommandHandler = class {
           }
         }
       }
-      if (!canRun)
-        return;
+      if (!canRun) return;
       const context2 = {
         interaction,
         client: this.#data.client,
@@ -643,7 +634,8 @@ var CommandHandler = class {
         ...this.#data.context
       };
       await targetCommand[isAutocomplete ? "autocomplete" : "run"](context2);
-    });
+    };
+    this.#data.client.on("interactionCreate", this.#interactionListener);
   }
   get commands() {
     return this.#data.commands;
@@ -674,11 +666,21 @@ var CommandHandler = class {
       });
     }
   }
+  /**
+   * Cleanly destroys the command handler by removing the interaction listener.
+   */
+  destroy() {
+    if (this.#interactionListener) {
+      this.#data.client.off("interactionCreate", this.#interactionListener);
+      this.#interactionListener = null;
+    }
+  }
 };
 
 // src/handlers/event-handler/EventHandler.ts
 var EventHandler = class {
   #data;
+  #registeredListeners = [];
   constructor({ ...options }) {
     this.#data = {
       ...options,
@@ -695,7 +697,9 @@ var EventHandler = class {
       const eventName = eventFolderPath.replace(/\\\\|\\/g, "/").split("/").pop();
       const allowedExtensions = /\.(js|mjs|cjs|ts)$/i;
       const eventPaths = await getFilePaths(eventFolderPath, true);
-      const eventFilePaths = eventPaths.filter((path3) => allowedExtensions.test(path3));
+      const eventFilePaths = eventPaths.filter(
+        (path3) => allowedExtensions.test(path3)
+      );
       const eventObj = {
         name: eventName,
         functions: []
@@ -728,7 +732,7 @@ var EventHandler = class {
     const client = this.#data.client;
     const handler = this.#data.commandKitInstance;
     for (const eventObj of this.#data.events) {
-      client.on(eventObj.name, async (...params) => {
+      const listenerWrapper = async (...params) => {
         for (const eventFunction of eventObj.functions) {
           const stopEventLoop = await eventFunction(
             ...params,
@@ -740,7 +744,12 @@ var EventHandler = class {
             break;
           }
         }
+      };
+      this.#registeredListeners.push({
+        name: eventObj.name,
+        listener: listenerWrapper
       });
+      client.on(eventObj.name, listenerWrapper);
     }
   }
   get events() {
@@ -754,9 +763,18 @@ var EventHandler = class {
     }
     this.#data.events = [];
     await this.#buildEvents();
-    this.#data.client.removeAllListeners();
+    this.destroy();
     this.#registerEvents();
     commandHandler?.handleCommands();
+  }
+  /**
+   * Cleanly destroys the event handler by removing all registered listeners.
+   */
+  destroy() {
+    for (const { name, listener } of this.#registeredListeners) {
+      this.#data.client.off(name, listener);
+    }
+    this.#registeredListeners = [];
   }
 };
 
@@ -774,8 +792,13 @@ var ValidationHandler = class {
   }
   async #buildValidations() {
     const allowedExtensions = /\.(js|mjs|cjs|ts)$/i;
-    const validationPaths = await getFilePaths(this.#data.validationsPath, true);
-    const validationFilePaths = validationPaths.filter((path3) => allowedExtensions.test(path3));
+    const validationPaths = await getFilePaths(
+      this.#data.validationsPath,
+      true
+    );
+    const validationFilePaths = validationPaths.filter(
+      (path3) => allowedExtensions.test(path3)
+    );
     const validationFunctions = [];
     for (const validationFilePath of validationFilePaths) {
       const modulePath = toFileURL(validationFilePath);
@@ -812,6 +835,12 @@ var ValidationHandler = class {
     const newValidations = await this.#buildValidations();
     this.#data.validations = newValidations;
   }
+  /**
+   * Cleanly destroys the validation handler.
+   * Currently does nothing but maintains a consistent interface.
+   */
+  destroy() {
+  }
 };
 
 // src/CommandKit.ts
@@ -825,7 +854,9 @@ var CommandKit = class {
    */
   constructor(options) {
     if (!options.client) {
-      throw new Error(colors_default.red('"client" is required when instantiating CommandKit.'));
+      throw new Error(
+        colors_default.red('"client" is required when instantiating CommandKit.')
+      );
     }
     if (options.validationsPath && !options.commandsPath) {
       throw new Error(
@@ -877,24 +908,21 @@ var CommandKit = class {
    * Updates application commands with the latest from "commandsPath".
    */
   async reloadCommands(type) {
-    if (!this.#data.commandHandler)
-      return;
+    if (!this.#data.commandHandler) return;
     await this.#data.commandHandler.reloadCommands(type);
   }
   /**
    * Updates application events with the latest from "eventsPath".
    */
   async reloadEvents() {
-    if (!this.#data.eventHandler)
-      return;
+    if (!this.#data.eventHandler) return;
     await this.#data.eventHandler.reloadEvents(this.#data.commandHandler);
   }
   /**
    * Updates application command validations with the latest from "validationsPath".
    */
   async reloadValidations() {
-    if (!this.#data.validationHandler)
-      return;
+    if (!this.#data.validationHandler) return;
     await this.#data.validationHandler.reloadValidations();
   }
   /**
@@ -946,6 +974,14 @@ var CommandKit = class {
   get devRoleIds() {
     return this.#data.devRoleIds || [];
   }
+  /**
+   * Cleanly destroys the CommandKit instance by unloading all handlers and their event listeners.
+   */
+  destroy() {
+    this.#data.commandHandler?.destroy();
+    this.#data.eventHandler?.destroy();
+    this.#data.validationHandler?.destroy();
+  }
 };
 
 // src/components/ButtonKit.ts
@@ -989,8 +1025,7 @@ var ButtonKit = class extends import_discord2.ButtonBuilder {
     }
     this.#destroyCollector();
     this.#onClickHandler = handler;
-    if (data)
-      this.#contextData = data;
+    if (data) this.#contextData = data;
     this.#setupInteractionCollector();
     return this;
   }
@@ -1002,8 +1037,7 @@ var ButtonKit = class extends import_discord2.ButtonBuilder {
     return this;
   }
   #setupInteractionCollector() {
-    if (!this.#contextData || !this.#onClickHandler)
-      return;
+    if (!this.#contextData || !this.#onClickHandler) return;
     const message = this.#contextData.message;
     if (!message) {
       throw new TypeError(
@@ -1025,8 +1059,7 @@ var ButtonKit = class extends import_discord2.ButtonBuilder {
     });
     this.#collector.on("collect", (interaction) => {
       const handler = this.#onClickHandler;
-      if (!handler)
-        return this.#destroyCollector();
+      if (!handler) return this.#destroyCollector();
       if (!this.#collector) {
         return collector.stop("destroyed");
       }
@@ -1087,14 +1120,12 @@ function createSignal(value) {
   const getter = () => {
     if (!disposed) {
       const running = getCurrentObserver();
-      if (running)
-        subscribers.add(running);
+      if (running) subscribers.add(running);
     }
     return val;
   };
   const setter = (newValue) => {
-    if (disposed)
-      return;
+    if (disposed) return;
     val = newValue instanceof Function ? newValue(val) : newValue;
     for (const subscriber of subscribers) {
       subscriber();
