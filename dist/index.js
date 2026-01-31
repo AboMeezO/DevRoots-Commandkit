@@ -361,17 +361,24 @@ async function registerDevCommands(client, commands, guildIds) {
 }
 
 // src/handlers/command-handler/validations/devOnly.ts
-function devOnly_default({ interaction, targetCommand, handlerData }) {
+var import_discord = require("discord.js");
+function devOnly_default({
+  interaction,
+  targetCommand,
+  handlerData
+}) {
   if (interaction.isAutocomplete()) return;
   if (targetCommand.options?.devOnly) {
     if (interaction.inGuild() && !handlerData.devGuildIds.includes(interaction.guildId)) {
       interaction.reply({
         content: "\u274C This command can only be used inside development servers.",
-        ephemeral: true
+        flags: import_discord.MessageFlags.Ephemeral
       });
       return true;
     }
-    const guildMember = interaction.guild?.members.cache.get(interaction.user.id);
+    const guildMember = interaction.guild?.members.cache.get(
+      interaction.user.id
+    );
     const memberRoles = guildMember?.roles.cache;
     let hasDevRole = false;
     memberRoles?.forEach((role) => {
@@ -383,7 +390,7 @@ function devOnly_default({ interaction, targetCommand, handlerData }) {
     if (!isDevUser) {
       interaction.reply({
         content: "\u274C This command can only be used by developers.",
-        ephemeral: true
+        flags: import_discord.MessageFlags.Ephemeral
       });
       return true;
     }
@@ -391,8 +398,11 @@ function devOnly_default({ interaction, targetCommand, handlerData }) {
 }
 
 // src/handlers/command-handler/validations/permissions.ts
-var import_discord = require("discord.js");
-function permissions_default({ interaction, targetCommand }) {
+var import_discord2 = require("discord.js");
+function permissions_default({
+  interaction,
+  targetCommand
+}) {
   if (interaction.isAutocomplete()) return;
   const userPermissions = interaction.memberPermissions;
   let userPermissionsRequired = targetCommand.options?.userPermissions;
@@ -429,10 +439,17 @@ function permissions_default({ interaction, targetCommand }) {
     return;
   }
   const pattern = /([a-z])([A-Z])|([A-Z]+)([A-Z][a-z])/g;
-  missingUserPermissions = missingUserPermissions.map((str) => str.replace(pattern, "$1$3 $2$4"));
-  missingBotPermissions = missingBotPermissions.map((str) => str.replace(pattern, "$1$3 $2$4"));
+  missingUserPermissions = missingUserPermissions.map(
+    (str) => str.replace(pattern, "$1$3 $2$4")
+  );
+  missingBotPermissions = missingBotPermissions.map(
+    (str) => str.replace(pattern, "$1$3 $2$4")
+  );
   let embedDescription = "";
-  const formatter = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
+  const formatter = new Intl.ListFormat("en", {
+    style: "long",
+    type: "conjunction"
+  });
   const getPermissionWord = (permissions) => permissions.length === 1 ? "permission" : "permissions";
   if (missingUserPermissions.length) {
     const formattedPermissions = missingUserPermissions.map((p) => `\`${p}\``);
@@ -450,8 +467,8 @@ function permissions_default({ interaction, targetCommand }) {
     )} to be able to execute this command.
 `;
   }
-  const embed = new import_discord.EmbedBuilder().setTitle(`:x: Missing permissions!`).setDescription(embedDescription).setColor("Red");
-  interaction.reply({ embeds: [embed], ephemeral: true });
+  const embed = new import_discord2.EmbedBuilder().setTitle(`:x: Missing permissions!`).setDescription(embedDescription).setColor("Red");
+  interaction.reply({ embeds: [embed], flags: import_discord2.MessageFlags.Ephemeral });
   return true;
 }
 
@@ -985,8 +1002,8 @@ var CommandKit = class {
 };
 
 // src/components/ButtonKit.ts
-var import_discord2 = require("discord.js");
-var ButtonKit = class extends import_discord2.ButtonBuilder {
+var import_discord3 = require("discord.js");
+var ButtonKit = class extends import_discord3.ButtonBuilder {
   #onClickHandler = null;
   #onEndHandler = null;
   #contextData = null;
@@ -1017,7 +1034,7 @@ var ButtonKit = class extends import_discord2.ButtonBuilder {
    * ```
    */
   onClick(handler, data) {
-    if (this.data.style === import_discord2.ButtonStyle.Link) {
+    if (this.data.style === import_discord3.ButtonStyle.Link) {
       throw new TypeError('Cannot setup "onClick" handler on link buttons.');
     }
     if (!handler) {
@@ -1054,7 +1071,7 @@ var ButtonKit = class extends import_discord2.ButtonBuilder {
     };
     const collector = this.#collector = message.createMessageComponentCollector({
       filter: (interaction) => interaction.customId === this.data.custom_id && interaction.message.id === message.id,
-      componentType: import_discord2.ComponentType.Button,
+      componentType: import_discord3.ComponentType.Button,
       ...data
     });
     this.#collector.on("collect", (interaction) => {

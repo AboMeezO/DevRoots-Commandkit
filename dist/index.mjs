@@ -327,17 +327,24 @@ async function registerDevCommands(client, commands, guildIds) {
 }
 
 // src/handlers/command-handler/validations/devOnly.ts
-function devOnly_default({ interaction, targetCommand, handlerData }) {
+import { MessageFlags } from "discord.js";
+function devOnly_default({
+  interaction,
+  targetCommand,
+  handlerData
+}) {
   if (interaction.isAutocomplete()) return;
   if (targetCommand.options?.devOnly) {
     if (interaction.inGuild() && !handlerData.devGuildIds.includes(interaction.guildId)) {
       interaction.reply({
         content: "\u274C This command can only be used inside development servers.",
-        ephemeral: true
+        flags: MessageFlags.Ephemeral
       });
       return true;
     }
-    const guildMember = interaction.guild?.members.cache.get(interaction.user.id);
+    const guildMember = interaction.guild?.members.cache.get(
+      interaction.user.id
+    );
     const memberRoles = guildMember?.roles.cache;
     let hasDevRole = false;
     memberRoles?.forEach((role) => {
@@ -349,7 +356,7 @@ function devOnly_default({ interaction, targetCommand, handlerData }) {
     if (!isDevUser) {
       interaction.reply({
         content: "\u274C This command can only be used by developers.",
-        ephemeral: true
+        flags: MessageFlags.Ephemeral
       });
       return true;
     }
@@ -357,8 +364,11 @@ function devOnly_default({ interaction, targetCommand, handlerData }) {
 }
 
 // src/handlers/command-handler/validations/permissions.ts
-import { EmbedBuilder } from "discord.js";
-function permissions_default({ interaction, targetCommand }) {
+import { EmbedBuilder, MessageFlags as MessageFlags2 } from "discord.js";
+function permissions_default({
+  interaction,
+  targetCommand
+}) {
   if (interaction.isAutocomplete()) return;
   const userPermissions = interaction.memberPermissions;
   let userPermissionsRequired = targetCommand.options?.userPermissions;
@@ -395,10 +405,17 @@ function permissions_default({ interaction, targetCommand }) {
     return;
   }
   const pattern = /([a-z])([A-Z])|([A-Z]+)([A-Z][a-z])/g;
-  missingUserPermissions = missingUserPermissions.map((str) => str.replace(pattern, "$1$3 $2$4"));
-  missingBotPermissions = missingBotPermissions.map((str) => str.replace(pattern, "$1$3 $2$4"));
+  missingUserPermissions = missingUserPermissions.map(
+    (str) => str.replace(pattern, "$1$3 $2$4")
+  );
+  missingBotPermissions = missingBotPermissions.map(
+    (str) => str.replace(pattern, "$1$3 $2$4")
+  );
   let embedDescription = "";
-  const formatter = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
+  const formatter = new Intl.ListFormat("en", {
+    style: "long",
+    type: "conjunction"
+  });
   const getPermissionWord = (permissions) => permissions.length === 1 ? "permission" : "permissions";
   if (missingUserPermissions.length) {
     const formattedPermissions = missingUserPermissions.map((p) => `\`${p}\``);
@@ -417,7 +434,7 @@ function permissions_default({ interaction, targetCommand }) {
 `;
   }
   const embed = new EmbedBuilder().setTitle(`:x: Missing permissions!`).setDescription(embedDescription).setColor("Red");
-  interaction.reply({ embeds: [embed], ephemeral: true });
+  interaction.reply({ embeds: [embed], flags: MessageFlags2.Ephemeral });
   return true;
 }
 
