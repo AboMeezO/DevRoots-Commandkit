@@ -48,7 +48,7 @@
   "devDependencies": {
     "@types/node": "^20.5.9",
     "discord.js": "^14.25.1",
-    "tsx": "^3.12.8",
+    "tsx": "^4.22.3",
     "typescript": "^5.1.6"
   },
   "peerDependencies": {
